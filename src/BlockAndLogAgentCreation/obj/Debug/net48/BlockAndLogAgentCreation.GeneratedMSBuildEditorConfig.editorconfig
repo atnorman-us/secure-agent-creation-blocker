@@ -1,0 +1,5 @@
+is_global = true
+build_property.RootNamespace = LogAgentCreationAttempt
+build_property.ProjectDir = /Users/anorman/Documents/Codex/2026-12-09/re/work/secure-agent-blocker/src/BlockAndLogAgentCreation/
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
