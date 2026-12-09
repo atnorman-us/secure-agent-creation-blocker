@@ -33,3 +33,9 @@ sn -vf src/BlockAndLogAgentCreation/bin/Release/net48/BlockAndLogAgentCreation.S
 `keys/BlockAndLogAgentCreation.Secure.snk` is a development strong-name key included only to make this sample reproducible. Its public-key token is not the original sample's token, and the key is public with this source bundle. Do not use this identity as a production trust boundary.
 
 The compiled evaluation DLL is also Authenticode-signed with a local self-signed development certificate. The public certificate is supplied for inspection, but its private key is intentionally excluded. Create an organization-controlled code-signing certificate for production and follow [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Security hardening notes
+
+- The allow-list in `ptricks_AgentCreationAllowedEmailContains` no longer does substring matching. Use full addresses (`jane@contoso.com`) or exact domains starting with `@` (`@contoso.com`). Existing entries without `@` that relied on substring matching must be updated.
+- The logging Flow URL must be `https` on a Power Automate host (`*.logic.azure.com`, `*.api.powerplatform.com`, and the US Gov / China equivalents in `AllowedFlowHostSuffixes`). Other URLs are skipped, so the managed-identity token is never sent elsewhere.
+- Trace logs no longer contain email addresses or Flow response bodies.
