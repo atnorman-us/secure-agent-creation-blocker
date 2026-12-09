@@ -16,7 +16,8 @@ namespace LogAgentCreationAttempt
     //   1. Identifies the initiating user and reads their email.
     //   2. Resolves the agent's harness (Standard, Copilot Chat, GitHub Copilot, Customer
     //      Conversation or Unknown) from the "template" column.
-    //   3. Allows the creation if EITHER the email matches the allow-list in the Environment
+    //   3. Allows the creation if EITHER the email matches the allow-list (exact address, or
+    //      "@domain" entries matching the email domain exactly) in the Environment
     //      Variable "ptricks_AgentCreationAllowedEmailContains", OR the harness is listed in
     //      "ptricks_AgentCreationAllowedHarnesses". Otherwise it blocks, and labels the block:
     //        - FullBlock:    no harness at all is allowed in this environment;
@@ -243,6 +244,16 @@ namespace LogAgentCreationAttempt
         // Use a cloud-specific value when deploying outside the public cloud.
         private const string PowerAutomateManagedIdentityScope = "https://service.flow.microsoft.com/.default";
 
+        // Hosts (suffixes) the managed-identity token may be sent to. Extend for sovereign clouds.
+        private static readonly string[] AllowedFlowHostSuffixes =
+        {
+            ".logic.azure.com",
+            ".api.powerplatform.com",
+            ".logic.azure.us",
+            ".api.powerplatform.us",
+            ".logic.azure.cn"
+        };
+
         // Attribute names checked in order for the agent's human-readable name; first non-blank wins.
         private static readonly string[] DisplayNameCandidateColumns = { "displayname", "name", "schemaname" };
 
@@ -334,8 +345,8 @@ namespace LogAgentCreationAttempt
                 blockScope);
 
             tracingService?.Trace(
-                "LogAgentCreationAttemptPlugin: Attempt evaluated. Email={0}, AllowListCount={1}, IsAllowedByContains={2}, Template={3}, Harness={4}, AllowedHarnesses={5}, IsAllowedByHarness={6}, ShouldBlock={7}, BlockScope={8}",
-                initiatingUser?.InternalEmailAddress,
+                "LogAgentCreationAttemptPlugin: Attempt evaluated. InitiatingUserId={0}, AllowListCount={1}, IsAllowedByContains={2}, Template={3}, Harness={4}, AllowedHarnesses={5}, IsAllowedByHarness={6}, ShouldBlock={7}, BlockScope={8}",
+                context.InitiatingUserId,
                 allowedEmailContainsValues.Count,
                 isAllowedByEmailContains,
                 agentTemplate ?? "(null)",
@@ -586,6 +597,14 @@ namespace LogAgentCreationAttempt
                 return;
             }
 
+            if (!IsAllowedFlowUrl(flowUrl))
+            {
+                // The managed-identity token is only ever sent to a trusted Power Automate host.
+                tracingService?.Trace(
+                    "LogAgentCreationAttemptPlugin: FlowUrl rejected (must be https on an allowed Power Automate host). Logging skipped.");
+                return;
+            }
+
             try
             {
                 payload.MessageName = context.MessageName;
@@ -610,13 +629,11 @@ namespace LogAgentCreationAttempt
                     // so block on the call. FlowHttpClient.Timeout enforces the deadline; a slow
                     // Flow surfaces as TaskCanceledException, caught below.
                     var response = FlowHttpClient.SendAsync(request).GetAwaiter().GetResult();
-                    var responseBody = ReadResponseBodySafe(response);
 
                     tracingService?.Trace(
-                        "LogAgentCreationAttemptPlugin: Flow call status={0}, reason={1}, response={2}",
+                        "LogAgentCreationAttemptPlugin: Flow call status={0}, reason={1}",
                         (int)response.StatusCode,
-                        response.ReasonPhrase,
-                        responseBody);
+                        response.ReasonPhrase);
                 }
             }
             catch (Exception ex)
@@ -762,35 +779,21 @@ namespace LogAgentCreationAttempt
             }
         }
 
-        // Reads the HTTP response body without throwing. Flattens newlines and truncates to 400
-        // chars so trace log entries stay within size limits.
-        private static string ReadResponseBodySafe(HttpResponseMessage response)
+        // True only for an absolute https URL (default port, no user info) whose host ends with
+        // one of the allowed Power Automate host suffixes.
+        private static bool IsAllowedFlowUrl(string flowUrl)
         {
-            if (response == null || response.Content == null)
+            Uri uri;
+            if (!Uri.TryCreate(flowUrl, UriKind.Absolute, out uri)
+                || uri.Scheme != Uri.UriSchemeHttps
+                || !uri.IsDefaultPort
+                || !string.IsNullOrEmpty(uri.UserInfo))
             {
-                return string.Empty;
+                return false;
             }
 
-            try
-            {
-                var body = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                if (string.IsNullOrEmpty(body))
-                {
-                    return string.Empty;
-                }
-
-                var normalized = body.Replace("\r", " ").Replace("\n", " ").Trim();
-                if (normalized.Length > 400)
-                {
-                    return normalized.Substring(0, 400);
-                }
-
-                return normalized;
-            }
-            catch
-            {
-                return "(response body unavailable)";
-            }
+            return AllowedFlowHostSuffixes.Any(suffix =>
+                uri.Host.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
         }
 
         // Parses a comma-separated value into trimmed, non-empty entries. Strips outer and
@@ -816,12 +819,29 @@ namespace LogAgentCreationAttempt
                 .ToList();
         }
 
-        // True if the email contains at least one allow-list substring (case-insensitive). An
-        // empty allow-list always returns false.
+        // True if the email equals an allow-list entry (full address), or an entry starting with
+        // "@" (e.g. "@contoso.com") equals the email's domain part exactly. No substring
+        // matching, so "@contoso.com" does not match "x@evilcontoso.com" or "x@contoso.com.evil.io".
+        // An empty allow-list always returns false.
         private static bool EmailMatchesContainsAllowList(string email, IList<string> allowList)
         {
-            return !string.IsNullOrWhiteSpace(email)
-                && allowList.Any(c => email.IndexOf(c, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return false;
+            }
+
+            email = email.Trim();
+            var at = email.LastIndexOf('@');
+            if (at <= 0 || at == email.Length - 1)
+            {
+                return false;
+            }
+
+            var domainWithAt = email.Substring(at);
+            return allowList.Any(entry =>
+                entry.StartsWith("@", StringComparison.Ordinal)
+                    ? string.Equals(domainWithAt, entry, StringComparison.OrdinalIgnoreCase)
+                    : string.Equals(email, entry, StringComparison.OrdinalIgnoreCase));
         }
 
         // Produces a stable request identifier to correlate the trace log with the Flow audit
