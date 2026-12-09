@@ -265,6 +265,28 @@ namespace LogAgentCreationAttempt
             Timeout = TimeSpan.FromMilliseconds(FlowTimeoutMs)
         };
 
+        // Approved trigger URL taken from the plug-in step's SECURE configuration only. Null when
+        // missing or malformed; the request factory then rejects it inside the non-fatal logging
+        // boundary, so remote logging is disabled but the block decision is unaffected.
+        private readonly Uri approvedFlowEndpoint;
+
+        public LogAgentCreationAttemptPlugin()
+            : this(null, null)
+        {
+        }
+
+        // Dataverse supplies the step's unsecure and secure configuration strings. Only the secure
+        // one is trusted; the unsecure value is intentionally ignored. Never traced.
+        public LogAgentCreationAttemptPlugin(string unsecureConfiguration, string secureConfiguration)
+        {
+            Uri parsed;
+            if (!string.IsNullOrWhiteSpace(secureConfiguration)
+                && Uri.TryCreate(secureConfiguration.Trim(), UriKind.Absolute, out parsed))
+            {
+                approvedFlowEndpoint = parsed;
+            }
+        }
+
         public void Execute(IServiceProvider serviceProvider)
         {
             // ITracingService writes to the Plug-in Trace Log entity — essential for diagnosis
@@ -364,6 +386,7 @@ namespace LogAgentCreationAttempt
             // the block decision is independent of logging.
             TrySendToFlow(
                 GetValue(environmentVariables, FlowUrlEnvironmentVariableSchemaName),
+                approvedFlowEndpoint,
                 tracingService,
                 context,
                 managedIdentityService,
@@ -584,6 +607,7 @@ namespace LogAgentCreationAttempt
         // timeouts) are caught and traced.
         private static void TrySendToFlow(
             string flowUrl,
+            Uri approvedFlowEndpoint,
             ITracingService tracingService,
             IPluginExecutionContext context,
             IManagedIdentityService managedIdentityService,
@@ -621,6 +645,7 @@ namespace LogAgentCreationAttempt
 
                 using (var request = AuthenticatedFlowRequestFactory.Create(
                     new Uri(flowUrl, UriKind.Absolute),
+                    approvedFlowEndpoint,
                     body,
                     managedIdentityService,
                     PowerAutomateManagedIdentityScope))
