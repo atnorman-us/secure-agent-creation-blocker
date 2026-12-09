@@ -40,6 +40,7 @@ namespace LogAgentCreationAttempt
                 Content = new StringContent(json ?? string.Empty, Encoding.UTF8, "application/json")
             };
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.ConnectionClose = true;
             return request;
         }
     }

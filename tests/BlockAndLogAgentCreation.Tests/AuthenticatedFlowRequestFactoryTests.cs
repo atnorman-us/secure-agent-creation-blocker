@@ -50,6 +50,21 @@ namespace BlockAndLogAgentCreation.Tests
         }
 
         [Test]
+        public void Create_disables_keep_alive_for_the_dataverse_sandbox()
+        {
+            var identity = new RecordingManagedIdentityService("token-value");
+
+            using (var request = AuthenticatedFlowRequestFactory.Create(
+                new Uri("https://example.test/flow"),
+                "{}",
+                identity,
+                Scope))
+            {
+                Assert.That(request.Headers.ConnectionClose, Is.True);
+            }
+        }
+
+        [Test]
         public void Create_rejects_a_missing_managed_identity_service()
         {
             Assert.That(
