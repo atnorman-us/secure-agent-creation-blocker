@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "restore",
+      "type": "shell",
+      "command": "export DOTNET_ROOT=/opt/homebrew/opt/dotnet@8/libexec; export PATH=/opt/homebrew/opt/dotnet@8/bin:$PATH; dotnet restore BlockAndLogAgentCreation.sln",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "export DOTNET_ROOT=/opt/homebrew/opt/dotnet@8/libexec; export PATH=/opt/homebrew/opt/dotnet@8/bin:$PATH; dotnet build tests/BlockAndLogAgentCreation.Tests/BlockAndLogAgentCreation.Tests.csproj --nologo && mono tests/BlockAndLogAgentCreation.Tests/bin/Debug/net48/BlockAndLogAgentCreation.Tests.exe --noresult",
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "build release",
+      "type": "shell",
+      "command": "export DOTNET_ROOT=/opt/homebrew/opt/dotnet@8/libexec; export PATH=/opt/homebrew/opt/dotnet@8/bin:$PATH; dotnet build src/BlockAndLogAgentCreation/BlockAndLogAgentCreation.csproj -c Release --nologo && sn -vf src/BlockAndLogAgentCreation/bin/Release/net48/BlockAndLogAgentCreation.Secure.dll",
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

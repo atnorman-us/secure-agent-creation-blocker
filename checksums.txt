@@ -1,0 +1,2 @@
+f39a26e2a9e8c3a169db6f8a8a8c3f3df52fee407ba259037ac80ecb64fbbe9b  BlockAndLogAgentCreation.Secure.dll
+758d5da596658e44a0142f11cd7ec425d9c4e01e22a998a2d5247b3d6022bd7b  BlockAndLogAgentCreation.Secure.development.cer
