@@ -6,6 +6,8 @@ This project rebuilds the sample Dataverse plug-in with authenticated Power Auto
 
 `LogAgentCreationAttemptPlugin` resolves `IManagedIdentityService`, acquires a token for `https://service.flow.microsoft.com/.default`, and sends it as a Bearer token. If token acquisition or logging fails, the failure is traced and the existing block decision still executes.
 
+The bearer token is acquired only after the runtime destination (`ptricks_AgentCreationLoggingFlowUrl`) exactly matches the administrator-approved trigger URL stored in the plug-in step's **Secure Configuration** (scheme, host, effective port, path and query; HTTPS only, no user-info or fragment). An empty, malformed or mismatched secure configuration sends no request and acquires no token, so remote logging is skipped while the block decision is still enforced. The DLL still depends on the flow's OAuth trigger restrictions and on server-side `oid`-to-organization binding.
+
 The Power Automate flow must also be changed from **Anyone** to **Specific users in my tenant** and restricted to the service-principal object ID bound to this plug-in. The DLL alone does not secure an anonymously configured flow.
 
 ## macOS prerequisites

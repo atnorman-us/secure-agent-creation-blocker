@@ -34,6 +34,19 @@ See Microsoft's OAuth trigger documentation:
 
 - https://learn.microsoft.com/power-automate/oauth-authentication
 
+## 3a. Register the approved endpoint (Secure Configuration)
+
+Do these in order:
+
+1. Configure the Power Automate trigger for specific approved service principals (section 3).
+2. Copy the complete generated trigger URL, including path and query.
+3. Set `ptricks_AgentCreationLoggingFlowUrl` to that URL.
+4. Register or update the plug-in step and paste the same complete URL into **Secure Configuration**, not Unsecure Configuration. The plug-in ignores Unsecure Configuration.
+5. Restrict who can edit the environment-variable value and the plug-in registration.
+6. When the trigger URL rotates, update both values together and verify logging in a non-production tenant.
+
+The plug-in acquires a managed-identity token only if the environment variable equals the secure configuration exactly (HTTPS, same host, port, path and query; host is case-insensitive, path and query are case-sensitive). Leaving Secure Configuration empty intentionally prevents remote logging; agent-creation enforcement continues.
+
 ## 4. Bind identity to environment
 
 The current flow trusts `organizationId` from the request body. Add a server-side mapping from the authenticated service-principal object ID (`oid` claim) to its expected Dataverse organization ID and reject mismatches before `List Environments as Admin` or any Dataverse write.
