@@ -9,6 +9,8 @@
     <FileVersion>2.0.0.0</FileVersion>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>../../keys/BlockAndLogAgentCreation.Secure.snk</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 
   <ItemGroup>

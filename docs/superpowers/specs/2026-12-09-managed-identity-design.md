@@ -10,7 +10,7 @@ Rebuild the Agent Creation Blocker Dataverse plug-in so its central logging call
 - Acquire a Microsoft Entra token through Dataverse `IManagedIdentityService`.
 - Send that token as an HTTP Bearer credential to the Power Automate request trigger.
 - Keep logging failures non-fatal to the blocking decision.
-- Produce a strongly named .NET Framework 4.8 DLL and a source bundle with tests and deployment instructions.
+- Produce a strongly named and X.509 Authenticode-signed .NET Framework 4.8 DLL plus a source bundle with tests and deployment instructions.
 
 ## Non-goals
 
@@ -37,4 +37,4 @@ The plug-in resolves `IManagedIdentityService` from `IServiceProvider`, requests
 
 Authentication-specific request creation is isolated in a small helper so tests can prove that a token is required, the correct scope is requested, the Authorization header is set, and JSON content is retained. The original business logic remains in the plug-in class.
 
-The deliverable includes source, tests, VS Code tasks, a development strong-name key, the signed DLL, checksums, and deployment instructions. The development key is suitable for evaluation; production should use an organization-controlled certificate/key and update the registered assembly identity accordingly.
+The deliverable includes source, tests, VS Code tasks, a development strong-name key, an Authenticode-signed evaluation DLL, its public development certificate, checksums, and deployment instructions. The private development certificate remains local and is not distributed. Production must use an organization-controlled trusted certificate/key and update the registered assembly identity accordingly.

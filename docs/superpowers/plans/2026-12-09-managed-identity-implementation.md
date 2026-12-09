@@ -15,7 +15,7 @@
 - Preserve blocking behavior and keep logging failure non-fatal.
 - Target `net48`; do not embed Dataverse SDK platform assemblies in the output.
 - Require managed-identity token acquisition for every logging request.
-- Build and test on macOS without executing the plug-in or contacting Power Platform.
+- Build, strong-name-sign, and Authenticode-sign on macOS without executing the plug-in or contacting Power Platform.
 - Use a new development strong-name key and document that it changes the assembly identity.
 
 ## Review Focus

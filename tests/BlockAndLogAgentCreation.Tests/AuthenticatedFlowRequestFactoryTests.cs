@@ -3,6 +3,7 @@ using Microsoft.Xrm.Sdk;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 
@@ -74,6 +75,46 @@ namespace BlockAndLogAgentCreation.Tests
                     identity,
                     Scope),
                 Throws.TypeOf<InvalidOperationException>());
+        }
+
+        [Test]
+        public void Plugin_resolves_managed_identity_and_builds_the_request_inside_the_logging_boundary()
+        {
+            var sourcePath = Path.Combine(
+                TestContext.CurrentContext.WorkDirectory,
+                "src",
+                "BlockAndLogAgentCreation",
+                "LogAgentCreationAttemptPlugin.cs");
+            Assert.That(File.Exists(sourcePath), Is.True, "The integrated plug-in source must exist.");
+            var source = File.ReadAllText(sourcePath);
+
+            StringAssert.Contains(
+                "serviceProvider.GetService(typeof(IManagedIdentityService))",
+                source);
+            StringAssert.Contains(
+                "AuthenticatedFlowRequestFactory.Create(",
+                source);
+
+            var tryIndex = source.IndexOf("try\n            {", StringComparison.Ordinal);
+            var factoryIndex = source.IndexOf("AuthenticatedFlowRequestFactory.Create(", StringComparison.Ordinal);
+            var catchIndex = source.IndexOf("catch (Exception ex)", factoryIndex, StringComparison.Ordinal);
+            Assert.That(tryIndex, Is.GreaterThanOrEqualTo(0));
+            Assert.That(factoryIndex, Is.GreaterThan(tryIndex));
+            Assert.That(catchIndex, Is.GreaterThan(factoryIndex));
+        }
+
+        [Test]
+        public void Production_project_requires_strong_name_signing()
+        {
+            var projectPath = Path.Combine(
+                TestContext.CurrentContext.WorkDirectory,
+                "src",
+                "BlockAndLogAgentCreation",
+                "BlockAndLogAgentCreation.csproj");
+            var project = File.ReadAllText(projectPath);
+
+            StringAssert.Contains("<SignAssembly>true</SignAssembly>", project);
+            StringAssert.Contains("<AssemblyOriginatorKeyFile>../../keys/BlockAndLogAgentCreation.Secure.snk</AssemblyOriginatorKeyFile>", project);
         }
 
         private sealed class RecordingManagedIdentityService : IManagedIdentityService
