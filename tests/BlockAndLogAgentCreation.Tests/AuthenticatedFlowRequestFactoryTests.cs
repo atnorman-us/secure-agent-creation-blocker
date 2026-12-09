@@ -119,7 +119,7 @@ namespace BlockAndLogAgentCreation.Tests
         }
 
         [Test]
-        public void Production_project_requires_strong_name_signing()
+        public void Project_signs_with_externally_supplied_key_and_commits_no_key()
         {
             var projectPath = Path.Combine(
                 TestContext.CurrentContext.WorkDirectory,
@@ -129,7 +129,9 @@ namespace BlockAndLogAgentCreation.Tests
             var project = File.ReadAllText(projectPath);
 
             StringAssert.Contains("<SignAssembly>true</SignAssembly>", project);
-            StringAssert.Contains("<AssemblyOriginatorKeyFile>../../keys/BlockAndLogAgentCreation.Secure.snk</AssemblyOriginatorKeyFile>", project);
+            StringAssert.Contains("<AssemblyOriginatorKeyFile>$(StrongNameKeyFile)</AssemblyOriginatorKeyFile>", project);
+            StringAssert.DoesNotContain("keys/", project);
+            Assert.That(Directory.GetFiles(TestContext.CurrentContext.WorkDirectory, "*.snk", SearchOption.AllDirectories), Is.Empty);
         }
 
         private sealed class RecordingManagedIdentityService : IManagedIdentityService

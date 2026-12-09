@@ -9,8 +9,14 @@
     <FileVersion>2.0.0.0</FileVersion>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <!-- Strong-name key is NOT stored in the repo. Supply your own at build time:
+       dotnet build -c Release -p:StrongNameKeyFile=/secure/path/key.snk
+       Without it the assembly is unsigned (fine for tests, not registrable in Dataverse). -->
+  <PropertyGroup Condition="'$(StrongNameKeyFile)' != ''">
     <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>../../keys/BlockAndLogAgentCreation.Secure.snk</AssemblyOriginatorKeyFile>
+    <AssemblyOriginatorKeyFile>$(StrongNameKeyFile)</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 
   <ItemGroup>

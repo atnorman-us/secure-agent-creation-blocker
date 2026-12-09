@@ -14,7 +14,7 @@ Microsoft's current procedure is documented at:
 
 ## 2. Production-sign and register the assembly
 
-1. Replace `keys/BlockAndLogAgentCreation.Secure.snk` with an organization-controlled strong-name key and rebuild.
+1. Build with an organization-controlled strong-name key: `dotnet build -c Release -p:StrongNameKeyFile=/path/to/key.snk`. The key must never be committed.
 2. Authenticode-sign the rebuilt DLL with a trusted organization code-signing certificate. Do not reuse the included self-signed development certificate.
 3. Register the result as a **new** plugin assembly. The original author's private signing key is unavailable, so this assembly has a different identity and is not a drop-in binary replacement.
 4. Register `LogAgentCreationAttempt.LogAgentCreationAttemptPlugin` on synchronous PreValidation (`Stage=10`) for `Create` of the `bot` entity.
