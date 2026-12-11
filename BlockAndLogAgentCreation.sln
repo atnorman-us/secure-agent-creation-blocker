@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlockAndLogAgentCreation", "src/BlockAndLogAgentCreation/BlockAndLogAgentCreation.csproj", "{409EC585-C0EA-4E18-9052-7E218D5B448B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlockAndLogAgentCreation.Tests", "tests/BlockAndLogAgentCreation.Tests/BlockAndLogAgentCreation.Tests.csproj", "{8184B425-739F-48CB-A066-24ED60BEC029}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{409EC585-C0EA-4E18-9052-7E218D5B448B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{409EC585-C0EA-4E18-9052-7E218D5B448B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{409EC585-C0EA-4E18-9052-7E218D5B448B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{409EC585-C0EA-4E18-9052-7E218D5B448B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8184B425-739F-48CB-A066-24ED60BEC029}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8184B425-739F-48CB-A066-24ED60BEC029}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8184B425-739F-48CB-A066-24ED60BEC029}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8184B425-739F-48CB-A066-24ED60BEC029}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
